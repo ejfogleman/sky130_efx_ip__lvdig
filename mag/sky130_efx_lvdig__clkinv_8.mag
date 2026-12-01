@@ -270,9 +270,9 @@ flabel locali 36 216 108 288 0 FreeSans 288 0 0 0 A
 port 1 nsew signal input
 flabel locali 144 216 216 288 0 FreeSans 288 0 0 0 Y
 port 2 nsew signal output
-flabel metal1 0 576 18 648 0 FreeSans 288 0 0 0 VPWR
+flabel metal1 0 576 72 648 0 FreeSans 288 0 0 0 VPWR
 port 6 nsew power bidirectional
-flabel metal1 0 -72 18 0 0 FreeSans 288 0 0 0 VGND
+flabel metal1 0 -72 72 0 0 FreeSans 288 0 0 0 VGND
 port 3 nsew ground bidirectional
 flabel nwell 0 540 36 576 0 FreeSans 288 0 0 0 VPB
 port 5 nsew power bidirectional

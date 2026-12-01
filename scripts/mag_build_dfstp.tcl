@@ -162,8 +162,8 @@ proc dfstp {cell nq} {
     # CLK_N: PH, down to mid at 5.28, down to PL past the clocked inverter
     clkn_master 5.56
     m1 5.28 1.21 5.56 1.94
-    m1 5.28 1.21 10.40 1.49
-    m1 10.12 0.765 10.40 1.49
+    m1 5.28 1.21 10.40 1.48                    ;# top 1.48: 0.14 to a 2L pad on SET_B (y 1.62)
+    m1 10.12 0.765 10.40 1.48
     m1 10.12 0.765 11.22 1.045
     via 0.90 1.80; via 3.87 1.80; via 5.13 1.80; via 10.35 0.905; via 11.07 0.905
     # CLK_P: PL to the clocked inverter's riser, PH after it

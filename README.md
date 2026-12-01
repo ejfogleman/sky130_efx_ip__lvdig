@@ -88,6 +88,47 @@ Filler cells (layout only, no schematic or symbol): rails, gridded rail contacts
 
 hd's descriptions of the delay cells give an inner-stage gate length (0.50 µm for dlygate4sd3, 0.59 µm for clkdlybuf4s50); both cells here use the 0.5 µm of hd's netlists. Transistor widths are snapped to the lambda grid, so cells don't match hd's sizes exactly (see `NOTICE` and CLAUDE.md).
 
+## Cell layout rules
+
+Every cell, existing or new, follows these rules. A user then connects to any pin the same way, on the L grid (L = 0.18 µm), without looking inside the cell. Coordinates are µm in the cell's own frame.
+
+**Frame**
+- Height 3.24 µm: `FIXED_BBOX` y −0.18 to 3.06, x from 0.
+- Width a multiple of 2L. Cells abut by `FIXED_BBOX`, and every cell's rail contacts then land on one grid.
+- Rails:
+  - VGND: met1 y −0.54 to 0.18, li y −0.36 to 0.
+  - VPWR: met1 y 2.70 to 3.42, li y 2.88 to 3.24.
+  - Each rail has one viali per 0.36 µm slot, at x = 0.36k + 0.18.
+- Rows are flipped in turn so neighbours share a rail. A tap cell goes at each end of every row; LU.2/LU.3 limit the distance to the nearest tap to 15 µm.
+
+**Layers**
+- Cells use li and met1 only, and as little met1 as possible. In the library, met1 appears in:
+  - the rails;
+  - the mux and ha crossing straps;
+  - the flops' clock, set/reset lines and jumpers.
+- met2 and above stay empty, so blocks route over the cells.
+
+**Pins**
+- Every port label lies on the L grid. Check all four edges.
+- Signal pins are li labels, exactly 2L × 2L. Most sit in the gap between the device rows, at y 1.08 to 1.44.
+- VPWR and VGND are 2L × 2L met1 labels on the rails at x 0. VPB and VNB are 1L × 1L nwell and pwell labels.
+- **A standard pad on any li pin must be DRC clean.** The pad is met1 exactly on the label box, with an efx mcon (viali inset L/2) and optionally a via1 on top. That requires:
+  - **li at least 2L wide under the label**, so the mcon lands on li. A 1L li strip can only be reached by a pad shifted half a lambda off the grid.
+  - **No met1 of another net within 0.14 µm of the label box** (met1.2), nor under it. This includes the cell's own internal lines: a met1 track passing next to a pin must leave 0.14 µm to the label box. The pin's own met1 may touch or cover the box. For example, ha_1's B strap reaches B's li through a viali inside the label.
+- Look for clearances on a flattened copy of the cell. The device subcells hold li (for example the nmos source strips on VGND just below the flops' pins) that the cell's own `.mag` doesn't show. Never run li away from a pin to reach a pad: below a flop pin it meets the VGND source strip.
+
+**Checking a cell:** `make pins` (`scripts/check_pins.py`) flattens every layout into `lvs/pins/` and checks every port against the pin rules above. It fails on any error. Run it with `make lvs CELL=<cell>`, and with DRC of `sky130_efx_lvdig__allcells` (in both `drc(full)` and `drc(fast)`, reading `drc listall why`), after adding or changing a cell. Then run `make libnet` before committing.
+
+## Using the cells in a layout
+
+This is the method used for pll96's dividers (`efx_pll96_div_r`, built by a script in that repo).
+- **Rows:** place cells in rows abutted by `FIXED_BBOX`, flipping every other row so neighbouring rows share a rail. Put a tap cell at each row end, and pad short rows with fillers after the closing tap.
+- **Routing:** route over the cells, with met2 vertical and met3 horizontal, and no routing channels between the rows.
+  - Reach each pin with the standard pad plus a via1.
+  - The flops' RESET_B and SET_B also accept a via1 straight onto the cell's own met1 line for that net.
+  - Short in-row links can stay on met1 where a cell leaves a free band.
+- **via2 on the grid:** in a 2L × 2L box, paint Magic's `via2` area inset 0.04 µm (the 0.20 cut plus its 0.04 enclosure). Run met2 one L past it along the column, which gives the 0.085 µm one-direction enclosure.
+
 ## Files
 
 - `xschem/xschemrc`: loads the PDK (once), this directory's symbols and each dependency's xschemrc. Run `xschem` in `xschem/`.
@@ -115,6 +156,7 @@ make libcdl               # schematic library netlist cdl/sky130_efx_lvdig.cdl
 make libspice             # extracted library netlist with parasitic C, spice/sky130_efx_lvdig_c.spice
 make libspice PEX=none    # devices only (as the PDK's spice/), spice/sky130_efx_lvdig.spice
 make libspice PEX=rc      # parasitic R and C, spice/sky130_efx_lvdig_rc.spice
+make pins                 # pin-access check of every layout (Cell layout rules)
 ```
 
 - **Testbenches** are the `xschem/tb_*.sch` files. Run ngspice yourself in `sim/` (`cd sim; ngspice tb_foo.spice`), so it reads `sim/.spiceinit`.

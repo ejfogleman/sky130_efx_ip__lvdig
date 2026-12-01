@@ -18,6 +18,8 @@ untitled*
 *.csv
 # scripts/check_sch.sh output and scratch (rewritten each run)
 lvs/check/
+# scripts/check_pins.py flattened copies (rewritten each run)
+lvs/pins/
 # Layouts moved aside as unused (mag/README.md section 6), e.g. mag/unused/
 unused/
 

@@ -13,6 +13,9 @@
 #   make libspice PEX=rc    spice/sky130_efx_lvdig_rc.spice: parasitic R and C
 #   make libnet             regenerate all four library netlists from scratch
 #                           (cdl, spice none/c/rc); run before committing
+#   make pins               pin-access check of every layout (README, "Cell
+#                           layout rules"): ports on the L grid, a standard
+#                           pad on every li pin; fails on any error
 #
 # Each netlist is remade only when a schematic/symbol (or, for the layout, a
 # .mag) in this repo or its dependencies is newer than it.
@@ -48,7 +51,7 @@ $(error PEX must be none, c or rc, not '$(PEX)')
 endif
 PEX_DIR := lvs/pex_$(PEX)
 
-.PHONY: sim lvs clean-lvs libcdl libspice libnet
+.PHONY: sim lvs clean-lvs libcdl libspice libnet pins
 
 # Keep the netlists: make would otherwise delete them as intermediate files
 # of the lvs/%.out chain once the report is written
@@ -152,6 +155,13 @@ libnet:
 	$(MAKE) -B libspice PEX=c
 	$(MAKE) -B libspice PEX=rc
 
+# Pin access (scripts/check_pins.py): flattens every sky130_efx_lvdig__ layout
+# into lvs/pins/ and checks each port against the cell layout rules (README).
+# Always runs; takes about a second.
+pins:
+	python3 scripts/check_pins.py
+
 clean-lvs:
 	rm -f lvs/*.out lvs/schematic/*.spice lvs/layout/*.spice lvs/layout/*.ext \
-	  lvs/pex_*/*.spice lvs/pex_*/*.ext lvs/pex_*/*.sim lvs/pex_*/*.nodes
+	  lvs/pex_*/*.spice lvs/pex_*/*.ext lvs/pex_*/*.sim lvs/pex_*/*.nodes \
+	  lvs/pins/*.mag

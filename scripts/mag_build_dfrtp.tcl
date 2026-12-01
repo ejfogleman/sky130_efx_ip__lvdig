@@ -126,8 +126,8 @@ proc dfrtp {cell nq {nqn 0}} {
     # CLK_N: PH, down to mid at 5.10, down to PL past TG2
     clkn_master 5.38
     m1 5.10 1.21 5.38 1.94
-    m1 5.10 1.21 9.14 1.49
-    m1 8.86 0.76 9.14 1.49
+    m1 5.10 1.21 9.14 1.48                     ;# top 1.48: 0.14 to a 2L pad on RESET_B (y 1.62)
+    m1 8.86 0.76 9.14 1.48
     m1 8.86 0.76 9.96 1.04
     via 0.90 1.80; via 3.69 1.80; via 4.95 1.80; via 9.09 0.90; via 9.81 0.90
     # CLK_P: PL to TG2's riser, PH after it

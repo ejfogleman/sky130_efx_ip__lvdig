@@ -145,6 +145,7 @@ proc edfx {cell qn} {
     pl 16.515 1.08 17.985 1.44
     nstrap 16.38; pstrap 16.38
     li 16.92 0.18 17.10 2.70                     ;# Q
+    li 17.10 1.08 17.28 1.44                     ;# Q widened to 2L at the pin (standard pad)
     inst nmos_n2f5_f1_l150_ff 17.64 0.18; inst pmos_n3f5_f1_l150_hvt_ff 17.64 2.07
     nstrap 17.64; pstrap 17.64
     li 18.00 0.54 18.36 2.70                     ;# S_N
@@ -184,7 +185,7 @@ proc edfx {cell qn} {
     efx::pin_place D li 0 FreeSans 0.18 center {} input signal
     um 3.06 1.08 3.42 1.44
     efx::pin_place DE li 0 FreeSans 0.18 center {} input signal
-    um 16.92 1.08 17.10 1.44
+    um 16.92 1.08 17.28 1.44
     efx::pin_place Q li 0 FreeSans 0.18 center {} output signal
     if {$qn} {
         um 19.26 1.08 19.62 1.44
